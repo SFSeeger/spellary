@@ -1,0 +1,23 @@
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "prettier"
+name = "Prettier"
+entry = "pnpm exec prettier --write --ignore-unknown"
+language = "system"
+
+[[repos.hooks]]
+id = "eslint"
+name = "ESLint"
+entry = "pnpm exec eslint --no-warn-ignored"
+language = "system"
+files = '\.(?:[cm]?[jt]sx?|svelte)$'
+
+[[repos.hooks]]
+id = "svelte-check"
+name = "Svelte check"
+entry = "pnpm check"
+language = "system"
+pass_filenames = false
+always_run = true
