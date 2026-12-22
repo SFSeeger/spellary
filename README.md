@@ -28,6 +28,7 @@ services:
     image: mariadb
     restart: always
     environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 1
       MARIADB_DATABASE: spellary
       MARIADB_USER: spellary
       MARIADB_PASSWORD: ${MARIADB_PASSWORD:?MariaDB password is required}
