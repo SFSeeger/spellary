@@ -2,6 +2,60 @@
 
 An open-source virtual tabletop with strong support for DnD intended for self hosting.
 
+## Deployment
+
+> [!NOTE]
+> A value enclosed in angle brackets (`<>`) is meant to be replaced with the value described in the brackets
+
+Create a docker-compose file containing the following setup:
+
+```yaml
+# docker-compose.yml
+services:
+  app:
+    image: ghcr.io/sfseeger/spellary:latest
+    environment:
+      DATABASE_URL: 'mysql://spellary:$MARIADB_PASSWORD@db:3306/spellary'
+      ORIGIN: <YOUR DOMAIN>
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Better Auth Secret Key is required}
+    ports:
+      - '3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_DATABASE: spellary
+      MARIADB_USER: spellary
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?MariaDB password is required}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  db_data:
+```
+
+Generate a secret for Better Auth using e.g. `openssl rand -base64 32`. The `MARIADB_PASSWORD` can be set to a secure password of your choosing.
+
+In the same directory as the `docker-compose.yml` add a `.env` file like this:
+
+```
+# .env
+BETTER_AUTH_SECRET=<YOUR BETTER AUTH SECRET>
+MARIADB_PASSWORD=<YOUR MARIADB PASSWORD>
+```
+
+You can then start the app using `docker compose up -d`. Spellary is now available on port **3000**.
+
 ## Development
 
 ### Prerequisites

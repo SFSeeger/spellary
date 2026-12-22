@@ -66,8 +66,11 @@
 		},
 		"runtime": {
 			"name": "node",
-			"version": "^24.20.0",
+			"version": "^24.24.0",
 			"onFail": "download"
 		}
+	},
+	"dependencies": {
+		"valibot": "^1.6.0"
 	}
 }
