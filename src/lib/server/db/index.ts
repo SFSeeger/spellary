@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
 import { migrate } from 'drizzle-orm/mysql2/migrator';
 import * as schema from './schema';
-import { DATABASE_URL } from '$app/env/private';
+import { DATABASE_URL, NO_MIGRATE } from '$app/env/private';
 
 if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
 
@@ -15,7 +15,7 @@ export const shutdown = async () => {
 };
 
 export const init = async () => {
-	if (!import.meta.env.DEV) {
+	if (import.meta.env.PROD && !NO_MIGRATE) {
 		console.info('Running migrations...');
 		await migrate(db, { migrationsFolder: './drizzle' });
 		console.info('Success! Migrations completed.');

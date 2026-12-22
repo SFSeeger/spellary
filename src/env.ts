@@ -19,5 +19,15 @@ export const variables = defineEnvVars({
 		description:
 			'Secret used to sign tokens. For production use 32 characters generated with high entropy. See [Better Auth installation](https://www.better-auth.com/docs/installation).',
 		schema: runtime(v.pipe(v.string(), v.minLength(32)))
+	},
+	NO_MIGRATE: {
+		description: 'Flag to skip database migrations.',
+		schema: v.optional(
+			v.pipe(
+				v.picklist(['true', 'false']),
+				v.transform((value) => value === 'true')
+			),
+			'false'
+		)
 	}
 });
