@@ -1,0 +1,38 @@
+name: pull-request-check.yaml
+on:
+  pull_request:
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: ghcr.io/pnpm/pnpm:12
+    env:
+      DATABASE_URL: mysql://spellary:password@db:3306/spellary
+      ORIGIN: http://localhost:4173
+      BETTER_AUTH_SECRET: ci-only-test-secret-not-for-production-12345
+
+    services:
+      db:
+        image: mariadb:11-ubi
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: spellary
+          MYSQL_USER: spellary
+          MYSQL_PASSWORD: password
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser and dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Migrate database
+        run: pnpm run db:migrate
+      - name: Run tests
+        run: pnpm run test
