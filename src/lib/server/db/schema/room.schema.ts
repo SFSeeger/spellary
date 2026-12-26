@@ -4,7 +4,6 @@ import {
 	mysqlEnum,
 	primaryKey,
 	snakeCase,
-	unique,
 	varchar
 } from 'drizzle-orm/mysql-core';
 import { user, userId } from '#lib/server/db/schema/auth.schema.ts';
@@ -16,8 +15,8 @@ export const room = snakeCase.table('room', {
 	name: varchar({ length: 255 }).notNull(),
 	description: longtext(),
 
-	createdBy: userId(),
-	...modelTimestamp
+	createdBy: userId().references(() => user.id),
+	...modelTimestamp()
 });
 
 export const roomUser = snakeCase.table(
@@ -32,5 +31,5 @@ export const roomUser = snakeCase.table(
 		userPermission: mysqlEnum(['admin', 'player']),
 		isDefault: boolean().default(false)
 	},
-	(t) => [primaryKey({ columns: [t.userId, t.roomId] }), unique().on(t.userId, t.isDefault)]
+	(t) => [primaryKey({ columns: [t.userId, t.roomId] })]
 );
