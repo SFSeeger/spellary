@@ -1,8 +1,10 @@
-import { relations } from 'drizzle-orm';
-import { mysqlTable, varchar, text, timestamp, boolean, index } from 'drizzle-orm/mysql-core';
+import { boolean, index, mysqlTable, text, timestamp, varchar } from 'drizzle-orm/mysql-core';
+
+export const userId = (name?: string) =>
+	name ? varchar(name, { length: 36 }) : varchar({ length: 36 });
 
 export const user = mysqlTable('user', {
-	id: varchar('id', { length: 36 }).primaryKey(),
+	id: userId('id').primaryKey(),
 	name: varchar('name', { length: 255 }).notNull(),
 	email: varchar('email', { length: 255 }).notNull().unique(),
 	emailVerified: boolean('email_verified').default(false).notNull(),
@@ -26,7 +28,7 @@ export const session = mysqlTable(
 			.notNull(),
 		ipAddress: text('ip_address'),
 		userAgent: text('user_agent'),
-		userId: varchar('user_id', { length: 36 })
+		userId: userId('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' })
 	},
@@ -39,7 +41,7 @@ export const account = mysqlTable(
 		id: varchar('id', { length: 36 }).primaryKey(),
 		accountId: text('account_id').notNull(),
 		providerId: text('provider_id').notNull(),
-		userId: varchar('user_id', { length: 36 })
+		userId: userId('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
 		accessToken: text('access_token'),
@@ -72,22 +74,3 @@ export const verification = mysqlTable(
 	},
 	(table) => [index('verification_identifier_idx').on(table.identifier)]
 );
-
-export const userRelations = relations(user, ({ many }) => ({
-	sessions: many(session),
-	accounts: many(account)
-}));
-
-export const sessionRelations = relations(session, ({ one }) => ({
-	user: one(user, {
-		fields: [session.userId],
-		references: [user.id]
-	})
-}));
-
-export const accountRelations = relations(account, ({ one }) => ({
-	user: one(user, {
-		fields: [account.userId],
-		references: [user.id]
-	})
-}));
