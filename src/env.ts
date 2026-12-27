@@ -6,6 +6,7 @@ import databaseVars from './env/database.ts';
 
 export const variables = defineEnvVars({
 	ORIGIN: {
+		public: true,
 		description: 'The app origin (base URL), e.g. `http://localhost:5173`.',
 		schema: runtime(v.string())
 	},

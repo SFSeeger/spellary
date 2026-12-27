@@ -1,4 +1,4 @@
-import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { shutdown, init as initDb } from '#lib/server/db/index.ts';
 import { building } from '$app/env';
 import { auth } from '#lib/server/auth.ts';
@@ -25,4 +25,19 @@ export const init: ServerInit = async () => {
 
 	// Migrate the database if necessary
 	await initDb();
+};
+
+export const handleError: HandleServerError = ({ error }) => {
+	if (error instanceof Error) {
+		console.error('Error occurred during request handling:', error.message);
+		console.error(error.stack);
+	} else {
+		console.error('Unknown error occurred during request handling:', error);
+	}
+
+	// Todo: Implement returning a more detailed error message based on the error type and context
+
+	return {
+		message: 'An unexpected error occurred. Please try again later.'
+	};
 };

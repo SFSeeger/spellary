@@ -1,21 +1,24 @@
 import {
 	BETTER_AUTH_SECRET,
-	LOGIN_EMAIL_AND_PASSWORD_ENABLED,
-	LOGIN_SSO_ENABLED,
-	ORIGIN,
-	LOGIN_GOOGLE_ENABLED,
 	LOGIN_GOOGLE_CLIENT_ID,
 	LOGIN_GOOGLE_CLIENT_SECRET,
 	LOGIN_SSO_CLIENT_ID,
 	LOGIN_SSO_CLIENT_SECRET,
 	LOGIN_SSO_DISCOVERY_URL
 } from '$app/env/private';
+import {
+	LOGIN_EMAIL_AND_PASSWORD_ENABLED,
+	LOGIN_GOOGLE_ENABLED,
+	LOGIN_SSO_ENABLED,
+	ORIGIN
+} from '$app/env/public';
 import { betterAuth } from 'better-auth/minimal';
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db/index.ts';
 import { genericOAuth } from 'better-auth/plugins';
+import * as schema from '#lib/server/db/schema/index.ts';
 
 if (LOGIN_GOOGLE_ENABLED && !(LOGIN_GOOGLE_CLIENT_ID && LOGIN_GOOGLE_CLIENT_SECRET)) {
 	throw new Error(
@@ -35,7 +38,7 @@ if (
 export const auth = betterAuth({
 	baseURL: ORIGIN,
 	secret: BETTER_AUTH_SECRET,
-	database: drizzleAdapter(db, { provider: 'mysql', transaction: true }),
+	database: drizzleAdapter(db, { provider: 'mysql', schema, camelCase: false, transaction: true }),
 	emailAndPassword: { enabled: LOGIN_EMAIL_AND_PASSWORD_ENABLED },
 	socialProviders: {
 		google: {
@@ -60,10 +63,5 @@ export const auth = betterAuth({
 				]
 			: []),
 		sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
-	],
-	advanced: {
-		database: {
-			joins: true
-		}
-	}
+	]
 });

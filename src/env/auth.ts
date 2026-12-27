@@ -8,10 +8,12 @@ const vars = {
 		schema: runtime(v.pipe(v.string(), v.minLength(32)))
 	},
 	LOGIN_EMAIL_AND_PASSWORD_ENABLED: {
+		public: true,
 		description: 'Flag to enable email and password authentication.',
 		schema: v.optional(booleanString, 'true')
 	},
 	LOGIN_GOOGLE_ENABLED: {
+		public: true,
 		description: 'Flag to enable Google authentication.',
 		schema: v.optional(booleanString, 'false')
 	},
@@ -24,6 +26,7 @@ const vars = {
 		schema: v.optional(v.string())
 	},
 	LOGIN_SSO_ENABLED: {
+		public: true,
 		description: 'Flag to enable SSO authentication.',
 		schema: v.optional(booleanString, 'false')
 	},
