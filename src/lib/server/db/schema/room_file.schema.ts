@@ -1,13 +1,13 @@
 import {
+	type AnyMySqlColumn,
 	mysqlEnum,
 	primaryKey,
 	snakeCase,
-	varchar,
-	type AnyMySqlColumn
+	varchar
 } from 'drizzle-orm/mysql-core';
-import { idColumn, modelTimestamp } from './utils';
+import { idColumn, modelTimestamp, userId } from './utils';
 import { room } from './room.schema';
-import { user, userId } from './auth.schema';
+import { user } from './auth.schema';
 
 export const roomFile = snakeCase.table('room_file', {
 	id: idColumn().primaryKey(),

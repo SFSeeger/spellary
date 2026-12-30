@@ -1,10 +1,8 @@
-import { boolean, index, mysqlTable, text, timestamp, varchar } from 'drizzle-orm/mysql-core';
-
-export const userId = (name?: string) =>
-	name ? varchar(name, { length: 36 }) : varchar({ length: 36 });
+import { defineRelationsPart } from 'drizzle-orm';
+import { mysqlTable, varchar, text, timestamp, boolean, index } from 'drizzle-orm/mysql-core';
 
 export const user = mysqlTable('user', {
-	id: userId('id').primaryKey(),
+	id: varchar('id', { length: 36 }).primaryKey(),
 	name: varchar('name', { length: 255 }).notNull(),
 	email: varchar('email', { length: 255 }).notNull().unique(),
 	emailVerified: boolean('email_verified').default(false).notNull(),
@@ -13,7 +11,8 @@ export const user = mysqlTable('user', {
 	updatedAt: timestamp('updated_at', { fsp: 3 })
 		.defaultNow()
 		.$onUpdate(() => /* @__PURE__ */ new Date())
-		.notNull()
+		.notNull(),
+	username: varchar('username', { length: 255 }).notNull().unique()
 });
 
 export const session = mysqlTable(
@@ -28,7 +27,7 @@ export const session = mysqlTable(
 			.notNull(),
 		ipAddress: text('ip_address'),
 		userAgent: text('user_agent'),
-		userId: userId('user_id')
+		userId: varchar('user_id', { length: 36 })
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' })
 	},
@@ -41,7 +40,7 @@ export const account = mysqlTable(
 		id: varchar('id', { length: 36 }).primaryKey(),
 		accountId: text('account_id').notNull(),
 		providerId: text('provider_id').notNull(),
-		userId: userId('user_id')
+		userId: varchar('user_id', { length: 36 })
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
 		accessToken: text('access_token'),
@@ -74,3 +73,28 @@ export const verification = mysqlTable(
 	},
 	(table) => [index('verification_identifier_idx').on(table.identifier)]
 );
+
+export const authRelations = defineRelationsPart({ user, session, account, verification }, (r) => ({
+	user: {
+		sessions: r.many.session({
+			from: r.user.id,
+			to: r.session.userId
+		}),
+		accounts: r.many.account({
+			from: r.user.id,
+			to: r.account.userId
+		})
+	},
+	session: {
+		user: r.one.user({
+			from: r.session.userId,
+			to: r.user.id
+		})
+	},
+	account: {
+		user: r.one.user({
+			from: r.account.userId,
+			to: r.user.id
+		})
+	}
+}));

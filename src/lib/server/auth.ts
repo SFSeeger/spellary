@@ -39,6 +39,18 @@ export const auth = betterAuth({
 	baseURL: ORIGIN,
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'mysql', schema, camelCase: false, transaction: true }),
+
+	user: {
+		additionalFields: {
+			username: {
+				type: 'string',
+				unique: true,
+				required: true,
+				input: true
+			}
+		}
+	},
+
 	emailAndPassword: { enabled: LOGIN_EMAIL_AND_PASSWORD_ENABLED },
 	socialProviders: {
 		google: {

@@ -1,7 +1,7 @@
-import { defineRelations } from 'drizzle-orm';
+import { defineRelationsPart } from 'drizzle-orm';
 import * as schema from '#lib/server/db/schema/index.ts';
 
-export const roomFileRelations = defineRelations(schema, (r) => ({
+export const roomFileRelations = defineRelationsPart(schema, (r) => ({
 	roomFile: {
 		parent: r.one.roomFile({
 			from: r.roomFile.parentId,
@@ -36,8 +36,8 @@ export const roomFileRelations = defineRelations(schema, (r) => ({
 			alias: 'creator'
 		}),
 		files: r.many.roomFile({
-			from: r.roomFile.id.through(r.playlistFile.roomFileId),
-			to: r.playlistFile.playlistId.through(r.playlistFile.playlistId)
+			from: r.playlist.id.through(r.playlistFile.playlistId),
+			to: r.roomFile.id.through(r.playlistFile.roomFileId)
 		})
 	}
 }));

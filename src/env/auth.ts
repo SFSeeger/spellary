@@ -12,6 +12,11 @@ const vars = {
 		description: 'Flag to enable email and password authentication.',
 		schema: v.optional(booleanString, 'true')
 	},
+	LOGIN_EMAIL_AND_PASSWORD_SIGNUP_ENABLED: {
+		public: true,
+		description: 'Flag to enable email and password signup.',
+		schema: v.optional(booleanString, 'true')
+	},
 	LOGIN_GOOGLE_ENABLED: {
 		public: true,
 		description: 'Flag to enable Google authentication.',

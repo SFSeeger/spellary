@@ -1,7 +1,7 @@
-import { defineRelations } from 'drizzle-orm';
+import { defineRelationsPart } from 'drizzle-orm';
 import * as schema from '#lib/server/db/schema/index.ts';
 
-export const roomRelations = defineRelations(schema, (r) => ({
+export const roomRelations = defineRelationsPart(schema, (r) => ({
 	room: {
 		creator: r.one.user({
 			from: r.room.createdBy,

@@ -1,2 +1,21 @@
 @import 'tailwindcss';
+@import '../styles/components/_index.css';
+
 @plugin '@tailwindcss/typography';
+@plugin '@tailwindcss/forms';
+
+@layer theme {
+	@theme {
+		--brand-background: #efe2c6;
+		--brand-background-secondary: #f5ecd9;
+		--brand-primary: #703747;
+		--brand-secondary: #522733;
+		--brand-text: #35251e;
+
+		--color-brand-background: var(--brand-background);
+		--color-brand-background-secondary: var(--brand-background-secondary);
+		--color-brand-primary: var(--brand-primary);
+		--color-brand-text: var(--brand-text);
+	}
+	color: var(--color-brand-text);
+}

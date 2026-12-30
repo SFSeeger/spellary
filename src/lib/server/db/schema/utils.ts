@@ -1,4 +1,4 @@
-import { bigint, timestamp } from 'drizzle-orm/mysql-core';
+import { bigint, timestamp, varchar } from 'drizzle-orm/mysql-core';
 
 export const modelTimestamp = () => ({
 	createdAt: timestamp({ fsp: 3 }).defaultNow().notNull(),
@@ -6,6 +6,9 @@ export const modelTimestamp = () => ({
 		.$onUpdate(() => new Date())
 		.notNull()
 });
+
+export const userId = (name?: string) =>
+	name ? varchar(name, { length: 36 }) : varchar({ length: 36 });
 
 export const idColumn = (name?: string) =>
 	name

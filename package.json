@@ -33,6 +33,7 @@
 		"@sveltejs/enhanced-img": "^1.0.2",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^24.19.5",
@@ -73,6 +74,7 @@
 	},
 	"dependencies": {
 		"@better-auth/drizzle-adapter": "1.7.32",
+		"@lucide/svelte": "^1.96.0",
 		"valibot": "^1.6.0"
 	}
 }

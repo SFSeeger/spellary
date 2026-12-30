@@ -6,8 +6,8 @@ import {
 	snakeCase,
 	varchar
 } from 'drizzle-orm/mysql-core';
-import { user, userId } from '#lib/server/db/schema/auth.schema.ts';
-import { idColumn, modelTimestamp } from '#lib/server/db/schema/utils.ts';
+import { user } from '#lib/server/db/schema/auth.schema.ts';
+import { idColumn, modelTimestamp, userId } from '#lib/server/db/schema/utils.ts';
 
 export const room = snakeCase.table('room', {
 	id: idColumn().primaryKey(),
