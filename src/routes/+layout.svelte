@@ -20,7 +20,7 @@
 		{#if data.user}
 			<Button onclick={async () => await authClient.signOut()}>Logout</Button>
 		{:else}
-			<a href={resolve('login')} class="btn btn-primary"> Login </a>
+			<a href={resolve('/auth/login')} class="btn btn-primary"> Login </a>
 		{/if}
 	</nav>
 	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

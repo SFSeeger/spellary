@@ -19,6 +19,11 @@ import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db/index.ts';
 import { genericOAuth } from 'better-auth/plugins';
 import * as schema from '#lib/server/db/schema/index.ts';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
+import * as v from 'valibot';
+import { passwordRules } from '#lib/validation/auth.ts';
+
+const passwordValidationRequiredRoutes = ['/signup/email', '/reset-password', '/change-password'];
 
 if (LOGIN_GOOGLE_ENABLED && !(LOGIN_GOOGLE_CLIENT_ID && LOGIN_GOOGLE_CLIENT_SECRET)) {
 	throw new Error(
@@ -59,6 +64,7 @@ export const auth = betterAuth({
 			clientSecret: LOGIN_GOOGLE_CLIENT_SECRET
 		}
 	},
+
 	plugins: [
 		...(LOGIN_SSO_ENABLED
 			? [
@@ -75,5 +81,24 @@ export const auth = betterAuth({
 				]
 			: []),
 		sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
-	]
+	],
+
+	hooks: {
+		// eslint-disable-next-line @typescript-eslint/require-await
+		before: createAuthMiddleware(async (ctx) => {
+			if (passwordValidationRequiredRoutes.includes(ctx.path)) {
+				const result = v.safeParse(v.object({ password: passwordRules }), ctx.body);
+				if (!result.success) {
+					throw new APIError(400, {
+						message: result.issues.map((issue) => issue.message).join(', ')
+					});
+				}
+			}
+			return;
+		})
+	},
+
+	telemetry: {
+		enabled: false
+	}
 });

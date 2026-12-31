@@ -6,6 +6,7 @@
 		value: string;
 		name: string;
 		label?: string;
+		errors?: Array<string>;
 		/** Rendered inside the input field, on the left (e.g. an icon). */
 		leading?: Snippet;
 		/** Rendered inside the input field, on the right (e.g. an action button). */
@@ -19,6 +20,7 @@
 		name,
 		id = `id-${name}`,
 		label,
+		errors,
 		leading,
 		trailing,
 		children,
@@ -58,6 +60,12 @@
 			</div>
 		{/if}
 	</div>
+	<ul class="inset-x-0 list-disc">
+		{#each errors as error (error)}
+			<li class="text-red-500">{error}</li>
+		{/each}
+	</ul>
+
 	{#if children}
 		{@render children()}
 	{/if}
