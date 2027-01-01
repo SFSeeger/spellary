@@ -6,9 +6,10 @@
 
 	interface Props {
 		leadingSpacer?: boolean;
+		redirectURL?: string;
 	}
 
-	const { leadingSpacer = false }: Props = $props();
+	const { leadingSpacer = false, redirectURL = '/' }: Props = $props();
 
 	interface Provider {
 		name: string;
@@ -35,7 +36,7 @@
 	<Button
 		class="w-full"
 		onclick={async () =>
-			await authClient.signIn.social({ provider: provider.provider, callbackURL: '/' })}
+			await authClient.signIn.social({ provider: provider.provider, callbackURL: redirectURL })}
 	>
 		Continue with {provider.name}
 	</Button>

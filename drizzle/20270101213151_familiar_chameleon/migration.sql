@@ -20,7 +20,7 @@ CREATE TABLE `room_file` (
 	`file_path` varchar(512),
 	`type` enum('folder','file') NOT NULL,
 	`mime` varchar(255),
-	`parent_id` bigint unsigned NOT NULL,
+	`parent_id` bigint unsigned,
 	`created_by` varchar(36),
 	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
 	`updated_at` timestamp(3) NOT NULL
@@ -39,11 +39,13 @@ CREATE TABLE `room` (
 CREATE TABLE `room_user` (
 	`user_id` varchar(36) NOT NULL,
 	`room_id` bigint unsigned NOT NULL,
-	`user_permission` enum('admin','player'),
+	`user_permission` enum('admin','player') NOT NULL,
 	`is_default` boolean DEFAULT false,
 	CONSTRAINT PRIMARY KEY(`user_id`,`room_id`)
 );
 --> statement-breakpoint
+ALTER TABLE `user` ADD `username` varchar(255);--> statement-breakpoint
+CREATE UNIQUE INDEX `username_unique` ON `user` (`username`);--> statement-breakpoint
 ALTER TABLE `playlist` ADD CONSTRAINT `playlist_room_id_room_id_fkey` FOREIGN KEY (`room_id`) REFERENCES `room`(`id`);--> statement-breakpoint
 ALTER TABLE `playlist` ADD CONSTRAINT `playlist_created_by_user_id_fkey` FOREIGN KEY (`created_by`) REFERENCES `user`(`id`);--> statement-breakpoint
 ALTER TABLE `playlist_file` ADD CONSTRAINT `playlist_file_playlist_id_playlist_id_fkey` FOREIGN KEY (`playlist_id`) REFERENCES `playlist`(`id`);--> statement-breakpoint

@@ -20,9 +20,7 @@ export const roomFile = snakeCase.table('room_file', {
 	type: mysqlEnum(['folder', 'file']).notNull(),
 	mime: varchar({ length: 255 }),
 
-	parentId: idColumn()
-		.notNull()
-		.references((): AnyMySqlColumn => roomFile.id),
+	parentId: idColumn().references((): AnyMySqlColumn => roomFile.id),
 
 	createdBy: userId().references(() => user.id),
 	...modelTimestamp()

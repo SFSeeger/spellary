@@ -9,12 +9,15 @@
 	import Input from '#lib/components/form/input.svelte';
 	import PasswordInput from '#lib/components/form/password_input.svelte';
 	import FormButton from '#lib/components/form/form_button.svelte';
-	import { goto } from '$app/navigation';
 	import FormErrors from '#lib/components/form/form_errors.svelte';
+	import { page } from '$app/state';
+	import { getSafeRedirect, redirectTo, withRedirect } from '#lib/utils/redirect.ts';
 
 	const formState = new FormState({
 		schema: signupValidationSchema
 	});
+
+	const redirectURL = getSafeRedirect(page.url);
 
 	const handleSignUpEmail = async (event: SubmitEvent) => {
 		event.preventDefault();
@@ -23,8 +26,7 @@
 				email: email,
 				name: name,
 				username: username,
-				password: password,
-				callbackURL: '/'
+				password: password
 			});
 
 			if (result.error) {
@@ -32,7 +34,7 @@
 			}
 		});
 		if (success) {
-			await goto(resolve('/auth/login'));
+			await redirectTo(redirectURL, true);
 		}
 	};
 </script>
@@ -42,7 +44,7 @@
 		<form onsubmit={handleSignUpEmail}>
 			<FormErrors form={formState} />
 			<Input type="email" name="email" label="Email" form={formState} />
-			<Input type="text" name="username" label="Display Name" form={formState} />
+			<Input type="text" name="username" label="Username" form={formState} />
 			<Input type="text" name="name" label="Full Name" form={formState} />
 
 			<PasswordInput form={formState} name="password" />
@@ -57,9 +59,13 @@
 		</form>
 	{/if}
 
-	<SocialLogin leadingSpacer={LOGIN_EMAIL_AND_PASSWORD_ENABLED} />
+	<SocialLogin leadingSpacer={LOGIN_EMAIL_AND_PASSWORD_ENABLED} {redirectURL} />
 
 	{#snippet footer()}
-		Already have an Account? <a class="font-bold" href={resolve('/auth/login')}>Sign In</a>
+		Already have an Account?
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="font-bold" href={withRedirect(resolve('/auth/(guest)/login'), redirectURL)}>
+			Sign In
+		</a>
 	{/snippet}
 </AuthLayout>

@@ -25,8 +25,7 @@
 		}
 		const res = await formState.submit(async ({ password }) => {
 			const changeRes = await authClient.resetPassword({
-				//@ts-expect-error The `resetPassword` method is not typed correctly in the auth client, but it does exist and works as expected.
-				password: password,
+				newPassword: password,
 				token
 			});
 			if (changeRes.error) {
@@ -34,7 +33,7 @@
 			}
 		});
 		if (res) {
-			await goto(resolve('/auth/login'));
+			await goto(resolve('/auth/(guest)/login'));
 		}
 	};
 </script>

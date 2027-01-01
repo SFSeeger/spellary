@@ -8,18 +8,29 @@ export const passwordRules = v.pipe(
 	v.regex(/[a-z]/, 'Password must contain at least one lowercase letter'),
 	v.regex(/[0-9]/, 'Password must contain at least one number')
 );
+export const usernameRules = v.pipe(
+	v.string(),
+	v.trim(),
+	v.minLength(3, 'Username must be at least 3 characters long'),
+	v.maxLength(20, 'Username must be at most 20 characters long'),
+	v.regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores')
+);
 
 export const loginValidationSchema = v.object({
 	email: v.pipe(v.string(), v.email(), v.trim()),
 	password: v.string('Password is required')
 });
 
+export const accountSchema = {
+	email: v.pipe(v.string(), v.email(), v.trim()),
+	username: usernameRules,
+	name: v.pipe(v.string(), v.trim(), v.minLength(3)),
+	password: passwordRules
+};
+
 export const signupValidationSchema = v.pipe(
 	v.object({
-		email: v.pipe(v.string(), v.email(), v.trim()),
-		username: v.pipe(v.string(), v.trim(), v.minLength(3)),
-		name: v.pipe(v.string(), v.trim(), v.minLength(3)),
-		password: passwordRules,
+		...accountSchema,
 		password2: v.string()
 	}),
 	v.forward(

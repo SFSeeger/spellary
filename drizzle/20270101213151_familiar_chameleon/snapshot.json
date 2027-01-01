@@ -1,9 +1,9 @@
 {
   "version": "6",
   "dialect": "mysql",
-  "id": "da3e2894-43ac-476a-8726-a65a1aee4a91",
+  "id": "d858b405-a67d-4d73-bfc2-bb8c6d530358",
   "prevIds": [
-    "3d36347c-951f-424e-9bba-7a5e617e699a"
+    "575bb9a4-7730-467c-9c6b-e7880768e8be"
   ],
   "ddl": [
     {
@@ -438,7 +438,7 @@
       "table": "user",
       "name": "username",
       "type": "varchar(255)",
-      "notNull": true,
+      "notNull": false,
       "autoIncrement": false,
       "default": null,
       "onUpdateNow": false,
@@ -732,7 +732,7 @@
       "table": "room_file",
       "name": "parent_id",
       "type": "bigint unsigned",
-      "notNull": true,
+      "notNull": false,
       "autoIncrement": false,
       "default": null,
       "onUpdateNow": false,
@@ -914,7 +914,7 @@
       "table": "room_user",
       "name": "user_permission",
       "type": "enum('admin','player')",
-      "notNull": false,
+      "notNull": true,
       "autoIncrement": false,
       "default": null,
       "onUpdateNow": false,

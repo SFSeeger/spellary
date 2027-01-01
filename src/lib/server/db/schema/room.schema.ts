@@ -28,7 +28,7 @@ export const roomUser = snakeCase.table(
 		roomId: idColumn()
 			.notNull()
 			.references(() => room.id),
-		userPermission: mysqlEnum(['admin', 'player']),
+		userPermission: mysqlEnum(['admin', 'player']).notNull(),
 		isDefault: boolean().default(false)
 	},
 	(t) => [primaryKey({ columns: [t.userId, t.roomId] })]

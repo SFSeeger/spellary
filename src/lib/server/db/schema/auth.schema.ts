@@ -12,7 +12,7 @@ export const user = mysqlTable('user', {
 		.defaultNow()
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
-	username: varchar('username', { length: 255 }).notNull().unique()
+	username: varchar('username', { length: 255 }).unique()
 });
 
 export const session = mysqlTable(

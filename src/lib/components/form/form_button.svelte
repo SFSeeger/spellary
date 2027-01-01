@@ -12,11 +12,7 @@
 	const { form, text = 'Submit', submitText = 'Submitting', ...rest }: Props<F> = $props();
 </script>
 
-<Button
-	{...rest}
-	disabled={form.isSubmitting || !form.isTouched || form.hasErrors}
-	loading={form.isSubmitting}
->
+<Button {...rest} disabled={form.isSubmitting || !form.isTouched} loading={form.isSubmitting}>
 	{#if form.isSubmitting}
 		{submitText ?? text}
 	{:else}

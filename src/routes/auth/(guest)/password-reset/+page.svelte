@@ -20,14 +20,22 @@
 	const handleSubmit = async (event: SubmitEvent) => {
 		event.preventDefault();
 		const success = await formState.submit(async ({ email }) => {
-			await authClient.requestPasswordReset({
+			const result = await authClient.requestPasswordReset({
 				email,
 				redirectTo: `${ORIGIN}/auth/password-reset/confirm`
 			});
+
+			if (result.error) {
+				return {
+					formErrors: [
+						result.error.message ?? 'Failed to send password reset email. Please try again.'
+					]
+				};
+			}
 		});
 
 		if (success) {
-			await goto(resolve('/auth/password-reset/success'));
+			await goto(resolve('/auth/(guest)/password-reset/success'));
 		}
 	};
 </script>

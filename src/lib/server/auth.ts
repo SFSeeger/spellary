@@ -8,6 +8,7 @@ import {
 } from '$app/env/private';
 import {
 	LOGIN_EMAIL_AND_PASSWORD_ENABLED,
+	LOGIN_EMAIL_AND_PASSWORD_SIGNUP_ENABLED,
 	LOGIN_GOOGLE_ENABLED,
 	LOGIN_SSO_ENABLED,
 	ORIGIN
@@ -21,9 +22,7 @@ import { genericOAuth } from 'better-auth/plugins';
 import * as schema from '#lib/server/db/schema/index.ts';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import * as v from 'valibot';
-import { passwordRules } from '#lib/validation/auth.ts';
-
-const passwordValidationRequiredRoutes = ['/signup/email', '/reset-password', '/change-password'];
+import { accountSchema, passwordRules, usernameRules } from '#lib/validation/auth.ts';
 
 if (LOGIN_GOOGLE_ENABLED && !(LOGIN_GOOGLE_CLIENT_ID && LOGIN_GOOGLE_CLIENT_SECRET)) {
 	throw new Error(
@@ -45,12 +44,19 @@ export const auth = betterAuth({
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'mysql', schema, camelCase: false, transaction: true }),
 
+	account: {
+		accountLinking: {
+			enabled: true,
+			trustedProviders: ['google', 'generic-oauth']
+		}
+	},
+
 	user: {
 		additionalFields: {
 			username: {
 				type: 'string',
 				unique: true,
-				required: true,
+				required: false,
 				input: true
 			}
 		}
@@ -58,6 +64,7 @@ export const auth = betterAuth({
 
 	emailAndPassword: {
 		enabled: LOGIN_EMAIL_AND_PASSWORD_ENABLED,
+		disableSignUp: !LOGIN_EMAIL_AND_PASSWORD_SIGNUP_ENABLED,
 		// eslint-disable-next-line @typescript-eslint/require-await
 		sendResetPassword: async ({ user, url, token }) => {
 			console.info(
@@ -95,14 +102,33 @@ export const auth = betterAuth({
 	hooks: {
 		// eslint-disable-next-line @typescript-eslint/require-await
 		before: createAuthMiddleware(async (ctx) => {
-			if (passwordValidationRequiredRoutes.includes(ctx.path)) {
-				const result = v.safeParse(v.object({ password: passwordRules }), ctx.body);
+			if (ctx.path === '/sign-up/email') {
+				const result = v.safeParse(v.object(accountSchema), ctx.body);
 				if (!result.success) {
 					throw new APIError(400, {
 						message: result.issues.map((issue) => issue.message).join(', ')
 					});
 				}
 			}
+
+			if (ctx.path === 'update-user') {
+				const result = v.safeParse(v.object({ username: usernameRules }), ctx.body);
+				if (!result.success) {
+					throw new APIError(400, {
+						message: result.issues.map((issue) => issue.message).join(', ')
+					});
+				}
+			}
+
+			if (ctx.path === '/reset-password' || ctx.path === '/change-password') {
+				const result = v.safeParse(v.object({ newPassword: passwordRules }), ctx.body);
+				if (!result.success) {
+					throw new APIError(400, {
+						message: result.issues.map((issue) => issue.message).join(', ')
+					});
+				}
+			}
+
 			return;
 		})
 	},
@@ -111,3 +137,7 @@ export const auth = betterAuth({
 		enabled: false
 	}
 });
+
+export const onboardingRequired = (user: (typeof auth.$Infer.Session)['user']): boolean => {
+	return !user.username;
+};
