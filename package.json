@@ -72,6 +72,8 @@
 		}
 	},
 	"dependencies": {
+		"@fontsource-variable/inter": "^6.0.2",
+		"@fontsource-variable/playfair-display": "^6.0.2",
 		"valibot": "^1.6.0"
 	}
 }
