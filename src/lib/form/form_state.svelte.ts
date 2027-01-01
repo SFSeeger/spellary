@@ -215,6 +215,14 @@ export class FormState<T extends FormSchema> {
 		}
 	};
 
+	setError = (error: string, path?: Path<T>) => {
+		if (path) {
+			this.fieldErrors[path] = [...(this.fieldErrors[path] ?? []), error];
+		} else {
+			this.formErrors = [...this.formErrors, error];
+		}
+	};
+
 	#applyResult = (errors: SubmitErrors<T> | undefined, resetOnSuccess = false) => {
 		if (errors) {
 			this.formErrors = errors.formErrors ?? [];

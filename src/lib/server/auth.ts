@@ -56,7 +56,16 @@ export const auth = betterAuth({
 		}
 	},
 
-	emailAndPassword: { enabled: LOGIN_EMAIL_AND_PASSWORD_ENABLED },
+	emailAndPassword: {
+		enabled: LOGIN_EMAIL_AND_PASSWORD_ENABLED,
+		// eslint-disable-next-line @typescript-eslint/require-await
+		sendResetPassword: async ({ user, url, token }) => {
+			console.info(
+				`Sending password reset email to ${user.email} with token ${token} and url ${url}\nPassword reset link: ${url}?token=${token}`
+			);
+		}
+	},
+
 	socialProviders: {
 		google: {
 			enabled: LOGIN_GOOGLE_ENABLED,

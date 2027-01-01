@@ -9,6 +9,7 @@
 	import PasswordInput from '#lib/components/form/password_input.svelte';
 	import Input from '#lib/components/form/input.svelte';
 	import FormButton from '#lib/components/form/form_button.svelte';
+	import FormErrors from '#lib/components/form/form_errors.svelte';
 
 	const formState = new FormState({
 		schema: loginValidationSchema
@@ -32,19 +33,14 @@
 <AuthLayout title="Sign In">
 	{#if LOGIN_EMAIL_AND_PASSWORD_ENABLED}
 		<form onsubmit={handleSignInEmail}>
-			{#if formState.formErrors.length > 0}
-				<div class="my-4 rounded-md bg-red-500 p-2 text-white">
-					<ul>
-						{#each formState.formErrors as err (err)}
-							<li>{err}</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
+			<FormErrors form={formState} />
 
 			<Input form={formState} name="email" label="Email" />
 
 			<PasswordInput form={formState} name="password" />
+			<p class="mb-2 w-full text-right">
+				<a href={resolve('/auth/password-reset')}>Forgot Password?</a>
+			</p>
 
 			<FormButton form={formState} text="Login" submitText="Logging in" class="w-full" />
 		</form>

@@ -10,6 +10,7 @@
 	import PasswordInput from '#lib/components/form/password_input.svelte';
 	import FormButton from '#lib/components/form/form_button.svelte';
 	import { goto } from '$app/navigation';
+	import FormErrors from '#lib/components/form/form_errors.svelte';
 
 	const formState = new FormState({
 		schema: signupValidationSchema
@@ -39,16 +40,7 @@
 <AuthLayout title="Create Account">
 	{#if LOGIN_EMAIL_AND_PASSWORD_ENABLED}
 		<form onsubmit={handleSignUpEmail}>
-			{#if formState.formErrors.length > 0}
-				<div class="my-4 rounded-md bg-red-500 p-2 text-white">
-					<ul>
-						{#each formState.formErrors as err (err)}
-							<li>{err}</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
-
+			<FormErrors form={formState} />
 			<Input type="email" name="email" label="Email" form={formState} />
 			<Input type="text" name="username" label="Display Name" form={formState} />
 			<Input type="text" name="name" label="Full Name" form={formState} />

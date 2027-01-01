@@ -31,3 +31,18 @@ export const signupValidationSchema = v.pipe(
 		['password2']
 	)
 );
+
+export const passwordResetSchema = v.pipe(
+	v.object({
+		password: passwordRules,
+		password2: v.string()
+	}),
+	v.forward(
+		v.partialCheck(
+			[['password'], ['password2']],
+			({ password, password2 }) => password === password2,
+			'Passwords do not match'
+		),
+		['password2']
+	)
+);
