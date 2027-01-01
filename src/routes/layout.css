@@ -14,6 +14,8 @@
 	--color-border-strong: #8a7256;
 	--color-moss: #4f5a3f;
 	--color-danger: #a33a2a;
+	--color-control-disabled: #eadcc6;
+	--color-control-disabled-text: #705b49;
 
 	--font-sans: 'Inter Variable', sans-serif;
 	--font-display: 'Playfair Display Variable', serif;

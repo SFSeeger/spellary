@@ -1,0 +1,76 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type { HTMLDialogAttributes } from 'svelte/elements';
+
+	interface Props extends Omit<
+		HTMLDialogAttributes,
+		'id' | 'open' | 'title' | 'aria-labelledby' | 'aria-describedby' | 'onclose'
+	> {
+		id: string;
+		eyebrow?: string;
+		title: string;
+		children: Snippet;
+		actions?: Snippet;
+		open?: boolean;
+		onClose?: () => void;
+	}
+
+	let {
+		id,
+		eyebrow,
+		title,
+		children,
+		actions,
+		open = $bindable(false),
+		onClose,
+		class: className,
+		...rest
+	}: Props = $props();
+
+	let dialog = $state<HTMLDialogElement>();
+
+	$effect(() => {
+		if (!dialog) return;
+
+		if (open && !dialog.open) {
+			dialog.showModal();
+		} else if (!open && dialog.open) {
+			dialog.close();
+		}
+	});
+
+	function handleClose() {
+		open = false;
+		onClose?.();
+	}
+</script>
+
+<dialog
+	{...rest}
+	bind:this={dialog}
+	{id}
+	onclose={handleClose}
+	aria-labelledby={`${id}-title`}
+	aria-describedby={`${id}-description`}
+	class={[
+		'm-auto max-h-[calc(100%-2rem)] w-[min(100%-2rem,22.4375rem)] overflow-y-auto rounded-control border border-border bg-surface p-3.5 text-ink shadow-[0_4px_8px_#33241733] backdrop:bg-ink/50',
+		className
+	]}
+>
+	<div class="flex flex-col gap-2.5">
+		{#if eyebrow}
+			<p class="text-[10px] leading-[15px] font-semibold tracking-[1.1px] text-plum uppercase">
+				{eyebrow}
+			</p>
+		{/if}
+		<h2 id={`${id}-title`} class="text-2xl leading-8">{title}</h2>
+		<div id={`${id}-description`} class="text-[13px] leading-[18px] text-ink">
+			{@render children()}
+		</div>
+		{#if actions}
+			<footer class="flex w-full justify-end gap-2 overflow-hidden">
+				{@render actions()}
+			</footer>
+		{/if}
+	</div>
+</dialog>
