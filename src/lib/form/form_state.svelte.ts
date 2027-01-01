@@ -1,40 +1,36 @@
 import type { GenericSchema } from 'valibot';
 import * as v from 'valibot';
-import { enhance as kitEnhance, type ActionResult, type SubmitFunction } from '$app/forms';
+import { enhance as kitEnhance, type SubmitFunction } from '$app/forms';
 
-type FormSchema = GenericSchema;
+export type FormSchema = GenericSchema;
 
-type FormValues<T extends FormSchema> = v.InferInput<T>;
-type FormOutput<T extends FormSchema> = v.InferOutput<T>;
-type Path<T extends FormSchema> = v.IssueDotPath<T>;
-type FieldErrors<T extends FormSchema> = Partial<Record<Path<T>, readonly string[]>>;
-type PathKey<T, K extends string> = T extends readonly (infer U)[]
-	? K extends `${number}`
-		? U | undefined
-		: never
-	: K extends keyof T
-		? T[K]
-		: never;
-
-type PathValue<T, P extends string> = P extends `${infer K}.${infer Rest}`
-	? PathValue<NonNullable<PathKey<T, K>>, Rest>
-	: PathKey<T, P>;
+export type FormValues<T extends FormSchema> = v.InferInput<T>;
+export type FormOutput<T extends FormSchema> = v.InferOutput<T>;
+export type Path<T extends FormSchema> = v.IssueDotPath<T>;
+export type FieldErrors<T extends FormSchema> = Partial<Record<Path<T>, string[]>>;
 
 interface ValidationResult<T extends FormSchema> {
 	success: boolean;
 	output?: FormOutput<T>;
 }
 
-interface FormStateOptions<T extends FormSchema> {
+export interface FormStateOptions<T extends FormSchema> {
 	schema: T;
 	initialValues?: FormValues<T>;
 }
 
-export interface EnhanceOptions<T extends FormSchema> {
-	/** Validate against the schema before submitting (default: true) */
-	validate?: boolean;
+/** Errors reported by the server; returning none means the submit succeeded */
+export interface SubmitErrors<T extends FormSchema> {
+	formErrors?: string[];
+	fieldErrors?: FieldErrors<T>;
+}
+
+export interface SubmitOptions {
 	/** Reset to the initial values after a successful submit (default: false) */
 	resetOnSuccess?: boolean;
+}
+
+export interface EnhanceOptions<T extends FormSchema> extends SubmitOptions {
 	onSubmit?: (input: Parameters<SubmitFunction>[0]) => void | Promise<void>;
 	/** Replaces the default `update()` call */
 	onResult?: (
@@ -61,7 +57,7 @@ export class FormState<T extends FormSchema> {
 	#blurredFields = $state<Partial<Record<Path<T>, boolean>>>({});
 	#validationRun = 0;
 
-	#submitAttempted = $state(false);
+	submitAttempted = $state(false);
 	isSubmitting = $state(false);
 
 	constructor(options: FormStateOptions<T>) {
@@ -97,8 +93,8 @@ export class FormState<T extends FormSchema> {
 	};
 
 	field = (path: Path<T>) => {
-		const getValue = () => this.#getPathValue(this.values as FormValues<T>, path);
-		const setValue = (value: ReturnType<typeof getValue>) => {
+		const getValue = () => this.#getPathValue(this.values, path);
+		const setValue = (value: string) => {
 			this.values ??= {} as FormValues<T>;
 			this.#setPathValue(this.values, path, value);
 			this.#touchedFields[path] = true;
@@ -111,8 +107,8 @@ export class FormState<T extends FormSchema> {
 			void this.validate();
 		};
 
-		const getErrors = (): readonly string[] => {
-			if (!this.#blurredFields[path] && !this.#submitAttempted) {
+		const getErrors = (): string[] => {
+			if (!(this.#blurredFields[path] || this.submitAttempted)) {
 				return [];
 			}
 			return this.fieldErrors[path] ?? [];
@@ -128,19 +124,22 @@ export class FormState<T extends FormSchema> {
 			get errors() {
 				return getErrors();
 			},
+			get onblur() {
+				return onBlur;
+			},
 			get attributes() {
-				return { name: path, 'aria-invalid': getErrors().length > 0, onBlur };
+				return { name: path, 'aria-invalid': getErrors().length > 0 };
 			}
 		};
 	};
 
-	#getPathValue = <O, P extends string>(obj: O, path: P): PathValue<O, P> =>
+	#getPathValue = (obj: unknown, path: string): string =>
 		path.split('.').reduce<unknown>((value, key) => {
 			if (typeof value !== 'object' || value === null) return undefined;
 			return (value as Record<string, unknown>)[key];
-		}, obj) as PathValue<O, P>;
+		}, obj) as string;
 
-	#setPathValue = <O, P extends string>(obj: O, path: P, value: PathValue<O, P>): void => {
+	#setPathValue = (obj: unknown, path: string, value: string): void => {
 		const keys = path.split('.');
 		const lastKey = keys.pop();
 		if (!lastKey || typeof obj !== 'object' || obj === null) return;
@@ -162,9 +161,9 @@ export class FormState<T extends FormSchema> {
 
 	enhance = (options: EnhanceOptions<T> = {}) =>
 		kitEnhance(async (input) => {
-			this.#submitAttempted = true;
+			this.submitAttempted = true;
 
-			if (options.validate !== false && !(await this.validate()).success) {
+			if (!(await this.validate()).success) {
 				input.cancel();
 				return;
 			}
@@ -182,7 +181,10 @@ export class FormState<T extends FormSchema> {
 			this.isSubmitting = true;
 			return async (event) => {
 				try {
-					this.#applyResult(event.result, options.resetOnSuccess ?? false);
+					const { result } = event;
+					if (result.type === 'failure') this.#applyResult(result.data ?? {});
+					else if (result.type === 'success' || result.type === 'redirect')
+						this.#applyResult(undefined, options.resetOnSuccess);
 					if (options.onResult) await options.onResult({ ...event, form: this });
 					// values live in the state, so don't let the DOM reset overwrite them
 					else await event.update({ reset: false });
@@ -192,14 +194,33 @@ export class FormState<T extends FormSchema> {
 			};
 		});
 
-	#applyResult = (result: ActionResult, resetOnSuccess: boolean) => {
-		if (result.type === 'failure') {
-			const data: { formErrors?: string[]; fieldErrors?: FieldErrors<T> } = result.data ?? {};
-			this.formErrors = data.formErrors ?? [];
-			this.fieldErrors = data.fieldErrors ?? {};
+	/** Resolves to `true` when validation passed and `submitFunction` returned no errors */
+	submit = async (
+		submitFunction: (data: FormOutput<T>) => Promise<SubmitErrors<T> | void>,
+		options: SubmitOptions = {}
+	): Promise<boolean> => {
+		this.submitAttempted = true;
+		const validationResult = await this.validate();
+		if (!validationResult.success || !validationResult.output) {
+			return false;
+		}
+
+		this.isSubmitting = true;
+		try {
+			const errors = await submitFunction(validationResult.output);
+			this.#applyResult(errors ?? undefined, options.resetOnSuccess);
+			return !errors;
+		} finally {
+			this.isSubmitting = false;
+		}
+	};
+
+	#applyResult = (errors: SubmitErrors<T> | undefined, resetOnSuccess = false) => {
+		if (errors) {
+			this.formErrors = errors.formErrors ?? [];
+			this.fieldErrors = errors.fieldErrors ?? {};
 			return;
 		}
-		if (result.type !== 'success' && result.type !== 'redirect') return;
 
 		if (resetOnSuccess) {
 			this.reset();
@@ -209,7 +230,7 @@ export class FormState<T extends FormSchema> {
 			this.#resetTouchedFields();
 		}
 		this.#blurredFields = {};
-		this.#submitAttempted = false;
+		this.submitAttempted = false;
 	};
 
 	reset = () => {

@@ -9,6 +9,11 @@ export const passwordRules = v.pipe(
 	v.regex(/[0-9]/, 'Password must contain at least one number')
 );
 
+export const loginValidationSchema = v.object({
+	email: v.pipe(v.string(), v.email(), v.trim()),
+	password: v.string('Password is required')
+});
+
 export const signupValidationSchema = v.pipe(
 	v.object({
 		email: v.pipe(v.string(), v.email(), v.trim()),

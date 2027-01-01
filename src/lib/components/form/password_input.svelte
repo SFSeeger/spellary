@@ -1,31 +1,23 @@
-<script lang="ts">
-	import Button from '../button.svelte';
-	import Input from './input.svelte';
-	import { Eye, EyeClosed } from '@lucide/svelte';
-	import type { ComponentProps } from 'svelte';
+<script lang="ts" generics="F extends FormSchema">
+	import type { FormSchema, FormState, Path } from '#lib/form/form_state.svelte.ts';
+	import type { HTMLInputAttributes } from 'svelte/elements';
+	import PlainPasswordInput from './plain_password_input.svelte';
 
-	interface Props extends Omit<ComponentProps<typeof Input>, 'type' | 'trailing'> {
-		value: string;
+	interface Props<T extends FormSchema> extends Omit<HTMLInputAttributes, 'type' | 'form'> {
+		form: FormState<T>;
+		name: Path<T>;
+		label?: string;
 	}
 
-	let { value = $bindable(), label = 'Password', ...props }: Props = $props();
-	let visible = $state(false);
+	const { form, name, ...rest }: Props<F> = $props();
+
+	const field = $derived(form.field(name));
 </script>
 
-<Input {...props} bind:value {label} type={visible ? 'text' : 'password'}>
-	{#snippet trailing()}
-		<Button
-			variant="ghost"
-			type="button"
-			class="p-1"
-			aria-label={visible ? 'Hide password' : 'Show password'}
-			onclick={() => (visible = !visible)}
-		>
-			{#if visible}
-				<Eye />
-			{:else}
-				<EyeClosed />
-			{/if}
-		</Button>
-	{/snippet}
-</Input>
+<PlainPasswordInput
+	{...rest}
+	{...field.attributes}
+	onblur={field.onblur}
+	errors={field.errors}
+	bind:value={field.value}
+/>

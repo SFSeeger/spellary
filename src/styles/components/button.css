@@ -11,11 +11,20 @@
 			background: var(--btn-background-hover);
 		}
 
+		&:disabled,
+		&:disabled:hover {
+			cursor: default;
+			color: var(--btn-text-disabled);
+			background: var(--btn-background-disabled);
+		}
+
 		&.btn-primary {
 			--btn-text: white;
 			--btn-background: var(--brand-primary);
 			--btn-text-hover: white;
 			--btn-background-hover: var(--brand-secondary);
+			--btn-text-disabled: white;
+			--btn-background-disabled: var(--brand-secondary);
 		}
 
 		&.btn-ghost {
@@ -23,6 +32,8 @@
 			--btn-background: transparent;
 			--btn-text-hover: white;
 			--btn-background-hover: var(--brand-primary);
+			--btn-text-disabled: var(--brand-secondary);
+			--btn-background-disabled: transparent;
 		}
 	}
 }

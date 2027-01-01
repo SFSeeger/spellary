@@ -1,44 +1,52 @@
 <script lang="ts">
 	import { LOGIN_EMAIL_AND_PASSWORD_ENABLED } from '$app/env/public';
 	import { authClient } from '#lib/auth-client.ts';
-	import Button from '#lib/components/button.svelte';
-	import PasswordInput from '#lib/components/form/password_input.svelte';
-	import Input from '#lib/components/form/input.svelte';
 	import { resolve } from '$app/paths';
 	import AuthLayout from '#lib/components/auth/auth_layout.svelte';
 	import SocialLogin from '#lib/components/auth/social_login.svelte';
+	import { FormState } from '#lib/form/form_state.svelte.ts';
+	import { loginValidationSchema } from '#lib/validation/auth.ts';
+	import PasswordInput from '#lib/components/form/password_input.svelte';
+	import Input from '#lib/components/form/input.svelte';
+	import FormButton from '#lib/components/form/form_button.svelte';
 
-	let email = $state<string>('');
-	let password = $state<string>('');
-	let error = $state<string | null>(null);
-	let pending = $state(false);
+	const formState = new FormState({
+		schema: loginValidationSchema
+	});
 
 	const handleSignInEmail = async (event: SubmitEvent) => {
 		event.preventDefault();
-		pending = true;
-		error = null;
-		const result = await authClient.signIn.email({ email, password, callbackURL: '/' });
-		pending = false;
-		if (result.error) {
-			error = result.error.message ?? 'An unknown error occurred during sign-in.';
-		}
+		await formState.submit(async ({ email, password }) => {
+			const res = await authClient.signIn.email({
+				email,
+				password,
+				callbackURL: resolve('/')
+			});
+			if (res.error) {
+				return { formErrors: [res.error.message ?? 'Login failed'] };
+			}
+		});
 	};
 </script>
 
 <AuthLayout title="Sign In">
 	{#if LOGIN_EMAIL_AND_PASSWORD_ENABLED}
 		<form onsubmit={handleSignInEmail}>
-			<Input type="email" id="email" name="email" label="Email" bind:value={email} required />
+			{#if formState.formErrors.length > 0}
+				<div class="my-4 rounded-md bg-red-500 p-2 text-white">
+					<ul>
+						{#each formState.formErrors as err (err)}
+							<li>{err}</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 
-			<PasswordInput bind:value={password} name="password" required />
+			<Input form={formState} name="email" label="Email" />
 
-			<ul class="list-disc text-red-400">
-				{#each error as err (err)}
-					<li>{err}</li>
-				{/each}
-			</ul>
+			<PasswordInput form={formState} name="password" />
 
-			<Button type="submit" loading={pending} class="mb-4 w-full">Login</Button>
+			<FormButton form={formState} text="Login" submitText="Logging in" class="w-full" />
 		</form>
 	{/if}
 
