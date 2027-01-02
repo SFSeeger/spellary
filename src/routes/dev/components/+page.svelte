@@ -11,6 +11,12 @@
 	let dialogOpen = $state(false);
 	let toastVisible = $state(true);
 	let activeBookmark = $state('map-tab');
+	let activeAuthTab = $state('sign-in-tab');
+
+	const authTabs = [
+		{ id: 'sign-in-tab', label: 'Sign in', panelId: 'auth-panel' },
+		{ id: 'register-tab', label: 'Create account', panelId: 'auth-panel' }
+	];
 
 	const bookmarks = [
 		{ id: 'map-tab', numeral: 'III', label: 'Map', panelId: 'bookmark-panel' },
@@ -31,10 +37,14 @@
 
 	<section aria-labelledby="buttons-heading" class="space-y-4">
 		<h2 id="buttons-heading" class="text-2xl">Buttons</h2>
-		<div class="grid gap-6 sm:grid-cols-3">
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 			<div class="space-y-2">
 				<p class="text-sm font-semibold text-muted">Primary</p>
 				<Button class="w-full">Sign in</Button>
+			</div>
+			<div class="space-y-2">
+				<p class="text-sm font-semibold text-muted">Secondary</p>
+				<Button class="w-full" variant="secondary">Continue with Google</Button>
 			</div>
 			<div class="space-y-2">
 				<p class="text-sm font-semibold text-muted">Loading</p>
@@ -70,6 +80,13 @@
 				label="Password with several errors"
 				type="password"
 				error={['Use at least 8 characters.', 'Include a number.']}
+			/>
+			<Input
+				id="password"
+				label="Password"
+				type="password"
+				autocomplete="current-password"
+				placeholder="Enter your password"
 			/>
 			<Input id="email-disabled" label="Disabled" value="player@example.com" disabled />
 		</div>
@@ -110,20 +127,8 @@
 			This removes the token from this map. Mara’s character sheet and initiative entry stay in the
 			campaign.
 			{#snippet actions()}
-				<button
-					type="button"
-					class="min-h-11 min-w-11 rounded-control border border-border bg-surface px-2.5 py-2 text-xs leading-4.25 font-semibold text-ink transition-colors hover:bg-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
-					onclick={() => (dialogOpen = false)}
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					class="min-h-11 min-w-11 rounded-control bg-plum px-2.5 py-2 text-xs leading-4.25 font-semibold text-surface transition-colors hover:bg-plum/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
-					onclick={() => (dialogOpen = false)}
-				>
-					Remove token
-				</button>
+				<Button variant="secondary" size="sm" onclick={() => (dialogOpen = false)}>Cancel</Button>
+				<Button size="sm" onclick={() => (dialogOpen = false)}>Remove token</Button>
 			{/snippet}
 		</Dialog>
 	</section>
@@ -139,6 +144,18 @@
 				onDismiss={() => (toastVisible = false)}
 			/>
 		{/if}
+	</section>
+
+	<section aria-labelledby="underline-tabs-heading" class="space-y-4">
+		<h2 id="underline-tabs-heading" class="text-2xl">Underlined tabs</h2>
+		<div class="max-w-sm space-y-4">
+			<Tabs tabs={authTabs} bind:value={activeAuthTab} label="Account" variant="underline" />
+			<div id="auth-panel" role="tabpanel" aria-labelledby={activeAuthTab} tabindex="0">
+				<p class="text-sm text-muted">
+					{activeAuthTab === 'sign-in-tab' ? 'Sign in form' : 'Create account form'}
+				</p>
+			</div>
+		</div>
 	</section>
 
 	<section aria-labelledby="tabs-heading" class="space-y-4">

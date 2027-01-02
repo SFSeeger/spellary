@@ -6,6 +6,8 @@
 	interface Props extends HTMLButtonAttributes {
 		children?: Snippet;
 		loading?: boolean;
+		variant?: 'primary' | 'secondary';
+		size?: 'md' | 'sm';
 	}
 
 	let {
@@ -14,6 +16,8 @@
 		type = 'button',
 		disabled = false,
 		loading = false,
+		variant = 'primary',
+		size = 'md',
 		...rest
 	}: Props = $props();
 </script>
@@ -24,8 +28,22 @@
 	disabled={disabled || loading}
 	aria-busy={loading || undefined}
 	class={[
-		'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-plum px-4 text-[0.9375rem] leading-[normal] font-semibold text-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum enabled:hover:bg-plum/90 disabled:cursor-not-allowed disabled:bg-control-disabled disabled:text-control-disabled-text motion-reduce:transition-none',
-		loading && 'disabled:cursor-wait disabled:bg-plum disabled:text-surface',
+		'inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:cursor-not-allowed disabled:bg-control-disabled disabled:text-control-disabled-text motion-reduce:transition-none',
+		size === 'md'
+			? 'rounded-lg px-4 leading-[normal]'
+			: 'min-w-11 rounded-control px-2.5 py-2 text-xs leading-4.25',
+		size === 'md' &&
+			(variant === 'primary' ? 'min-h-12 text-[0.9375rem]' : 'min-h-10 text-[0.8125rem]'),
+		size === 'sm' && 'min-h-11 font-semibold',
+		size === 'md' && (variant === 'primary' ? 'font-semibold' : 'font-medium'),
+		variant === 'primary'
+			? 'bg-plum text-surface enabled:hover:bg-plum/90'
+			: 'border border-border bg-parchment text-ink enabled:hover:border-plum',
+		loading && 'disabled:cursor-wait',
+		loading &&
+			(variant === 'primary'
+				? 'disabled:bg-plum disabled:text-surface'
+				: 'disabled:bg-parchment disabled:text-ink'),
 		className
 	]}
 >
