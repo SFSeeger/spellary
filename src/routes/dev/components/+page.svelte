@@ -3,11 +3,9 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Dialog from '#lib/components/ui/Dialog.svelte';
-	import Input from '#lib/components/ui/Input.svelte';
 	import Tabs from '#lib/components/ui/Tabs.svelte';
 	import Toast from '#lib/components/ui/Toast.svelte';
 
-	let email = $state('');
 	let dialogOpen = $state(false);
 	let toastVisible = $state(true);
 	let activeBookmark = $state('map-tab');
@@ -54,41 +52,6 @@
 				<p class="text-sm font-semibold text-muted">Disabled</p>
 				<Button class="w-full" disabled>Join</Button>
 			</div>
-		</div>
-	</section>
-
-	<section aria-labelledby="inputs-heading" class="space-y-4">
-		<h2 id="inputs-heading" class="text-2xl">Inputs</h2>
-		<div class="grid gap-6 md:grid-cols-2">
-			<Input
-				id="email"
-				label="Email"
-				type="email"
-				autocomplete="email"
-				placeholder="you@example.com"
-				bind:value={email}
-			/>
-			<Input
-				id="email-error"
-				label="Email with error"
-				type="email"
-				value="not-an-email"
-				error="Enter a valid email address."
-			/>
-			<Input
-				id="password-errors"
-				label="Password with several errors"
-				type="password"
-				error={['Use at least 8 characters.', 'Include a number.']}
-			/>
-			<Input
-				id="password"
-				label="Password"
-				type="password"
-				autocomplete="current-password"
-				placeholder="Enter your password"
-			/>
-			<Input id="email-disabled" label="Disabled" value="player@example.com" disabled />
 		</div>
 	</section>
 
@@ -166,7 +129,7 @@
 			role="tabpanel"
 			aria-labelledby={activeBookmark}
 			tabindex="0"
-			class="max-w-lg rounded-card border border-border bg-surface p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+			class="max-w-lg rounded-card border border-border bg-base-100 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		>
 			{#if activeBookmark === 'map-tab'}
 				<h3 class="text-xl">Map</h3>

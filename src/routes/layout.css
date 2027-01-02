@@ -4,16 +4,22 @@
 @plugin '@tailwindcss/typography';
 
 @theme {
-	--color-parchment: #f5ecd9;
-	--color-surface: #fcf5e8;
-	--color-ink: #35251e;
+	/* Colour names follow daisyUI: https://daisyui.com/docs/colors/ */
+	--color-base-100: #fcf5e8;
+	--color-base-200: #f5ecd9;
+	--color-base-300: #e9d3a5;
+	--color-base-content: #35251e;
+	--color-primary: #713844;
+	--color-primary-content: #fcf5e8;
+	--color-info: #713844;
+	--color-success: #4f5a3f;
+	--color-warning: #8a7256;
+	--color-error: #a33a2a;
+
+	/* No daisyUI equivalent */
 	--color-muted: #6b5a4e;
-	--color-plum: #713844;
-	--color-tan: #e9d3a5;
 	--color-border: #c2a98a;
 	--color-border-strong: #8a7256;
-	--color-moss: #4f5a3f;
-	--color-danger: #a33a2a;
 	--color-control-disabled: #eadcc6;
 	--color-control-disabled-text: #705b49;
 
@@ -26,7 +32,7 @@
 
 @layer base {
 	body {
-		@apply bg-parchment font-sans text-ink;
+		@apply bg-base-200 font-sans text-base-content;
 	}
 	h1,
 	h2,

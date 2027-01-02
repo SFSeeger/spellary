@@ -28,7 +28,7 @@
 	disabled={disabled || loading}
 	aria-busy={loading || undefined}
 	class={[
-		'inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum disabled:cursor-not-allowed disabled:bg-control-disabled disabled:text-control-disabled-text motion-reduce:transition-none',
+		'inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-control-disabled disabled:text-control-disabled-text motion-reduce:transition-none',
 		size === 'md'
 			? 'rounded-lg px-4 leading-[normal]'
 			: 'min-w-11 rounded-control px-2.5 py-2 text-xs leading-4.25',
@@ -37,13 +37,13 @@
 		size === 'sm' && 'min-h-11 font-semibold',
 		size === 'md' && (variant === 'primary' ? 'font-semibold' : 'font-medium'),
 		variant === 'primary'
-			? 'bg-plum text-surface enabled:hover:bg-plum/90'
-			: 'border border-border bg-parchment text-ink enabled:hover:border-plum',
+			? 'bg-primary text-primary-content enabled:hover:bg-primary/90'
+			: 'border border-border bg-base-200 text-base-content enabled:hover:border-primary',
 		loading && 'disabled:cursor-wait',
 		loading &&
 			(variant === 'primary'
-				? 'disabled:bg-plum disabled:text-surface'
-				: 'disabled:bg-parchment disabled:text-ink'),
+				? 'disabled:bg-primary disabled:text-primary-content'
+				: 'disabled:bg-base-200 disabled:text-base-content'),
 		className
 	]}
 >

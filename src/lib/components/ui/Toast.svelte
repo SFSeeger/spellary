@@ -33,7 +33,7 @@
 	aria-live={variant === 'error' ? 'assertive' : 'polite'}
 	aria-atomic="true"
 	class={[
-		'w-full max-w-60 rounded-control border border-l-4 border-border bg-surface p-3.5 text-ink shadow-[0_0.25rem_0.5rem_#33241733]',
+		'w-full max-w-60 rounded-control border border-l-4 border-border bg-base-100 p-3.5 text-base-content shadow-[0_0.25rem_0.5rem_#33241733]',
 		messageVariantClasses[variant],
 		className
 	]}
@@ -41,7 +41,7 @@
 	<div class="flex flex-col gap-2.25">
 		{#if eyebrow}
 			<p
-				class="text-[0.625rem] leading-3.75 font-semibold tracking-[0.0625rem] text-plum uppercase"
+				class="text-[0.625rem] leading-3.75 font-semibold tracking-[0.0625rem] text-primary uppercase"
 			>
 				{eyebrow}
 			</p>
@@ -53,7 +53,7 @@
 		{#if onDismiss}
 			<button
 				type="button"
-				class="min-h-11 w-full rounded-control border border-border bg-surface px-3 py-1.75 text-xs leading-4.25 font-semibold text-plum transition-colors hover:bg-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
+				class="min-h-11 w-full rounded-control border border-border bg-base-100 px-3 py-1.75 text-xs leading-4.25 font-semibold text-primary transition-colors hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
 				onclick={() => onDismiss?.()}
 			>
 				{dismissLabel}

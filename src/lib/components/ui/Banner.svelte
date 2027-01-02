@@ -16,7 +16,7 @@
 	{...rest}
 	role={messageRole(variant)}
 	class={[
-		'rounded-control border border-l-4 border-border bg-surface p-4 text-sm text-ink',
+		'rounded-control border border-l-4 border-border bg-base-100 p-4 text-sm text-base-content',
 		messageVariantClasses[variant],
 		className
 	]}
