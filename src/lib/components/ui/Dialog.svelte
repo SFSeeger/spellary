@@ -70,7 +70,7 @@
 			{@render children()}
 		</div>
 		{#if actions}
-			<footer class="flex w-full justify-end gap-2 overflow-hidden">
+			<footer class="flex w-full flex-wrap justify-end gap-2">
 				{@render actions()}
 			</footer>
 		{/if}
