@@ -6,7 +6,7 @@
 		label: string;
 		value?: string;
 		hint?: string;
-		error?: string;
+		error?: string | string[];
 	}
 
 	let {
@@ -19,6 +19,8 @@
 		class: className,
 		...rest
 	}: Props = $props();
+
+	let errors = $derived([error ?? []].flat().filter(Boolean));
 </script>
 
 <div class="space-y-1.5">
@@ -28,8 +30,8 @@
 		{id}
 		{type}
 		bind:value
-		aria-invalid={error ? 'true' : undefined}
-		aria-describedby={[hint ? id + '-hint' : undefined, error ? id + '-error' : undefined]
+		aria-invalid={errors.length ? 'true' : undefined}
+		aria-describedby={[hint ? id + '-hint' : undefined, errors.length ? id + '-error' : undefined]
 			.filter(Boolean)
 			.join(' ') || undefined}
 		class={[
@@ -40,7 +42,11 @@
 	{#if hint}
 		<p id={id + '-hint'} class="text-sm text-muted">{hint}</p>
 	{/if}
-	{#if error}
-		<p id={id + '-error'} class="text-sm text-danger" role="alert">{error}</p>
+	{#if errors.length}
+		<div id={id + '-error'} class="text-sm text-danger" role="alert">
+			{#each errors as message, index (index)}
+				<p>{message}</p>
+			{/each}
+		</div>
 	{/if}
 </div>

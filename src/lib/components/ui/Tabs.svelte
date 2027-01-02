@@ -51,7 +51,7 @@
 			aria-controls={tab.panelId}
 			aria-selected={value === tab.id}
 			tabindex={value === tab.id ? 0 : -1}
-			class="relative block h-12 w-[156px] shrink-0 text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+			class="relative block h-12 w-39 shrink-0 text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
 			onclick={() => (value = tab.id)}
 			onkeydown={(event) => handleKeydown(event, index)}
 		>
@@ -59,26 +59,26 @@
 				src={ribbonBacking}
 				alt=""
 				aria-hidden="true"
-				class="absolute top-[2px] left-0 h-[35.1765px] w-[156px]"
+				class="absolute top-0.5 left-0 h-[2.1985rem] w-39"
 			/>
 			<img
 				src={ribbonFace}
 				alt=""
 				aria-hidden="true"
-				class="absolute top-0 left-0 h-[35.1765px] w-[156px]"
+				class="absolute top-0 left-0 h-[2.1985rem] w-39"
 			/>
 			<span
-				class="absolute top-[13px] left-[17px] text-[11px] leading-[normal] font-semibold text-plum"
+				class="absolute top-3.25 left-4.25 text-[0.6875rem] leading-[normal] font-semibold text-plum"
 			>
 				{tab.numeral}
 			</span>
 			<span
-				class="absolute top-[10px] left-[46px] font-display text-[15px] leading-[normal] font-bold text-ink"
+				class="absolute top-2.5 left-11.5 font-display text-[0.9375rem] leading-[normal] font-bold text-ink"
 			>
 				{tab.label}
 			</span>
 			<span
-				class="absolute top-[10px] left-[121px] text-[18px] leading-[normal] font-semibold text-plum"
+				class="absolute top-2.5 left-30.25 text-[1.125rem] leading-[normal] font-semibold text-plum"
 				aria-hidden="true"
 			>
 				›

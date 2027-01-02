@@ -20,8 +20,8 @@
 	--font-sans: 'Inter Variable', sans-serif;
 	--font-display: 'Playfair Display Variable', serif;
 
-	--radius-control: 4px;
-	--radius-card: 12px;
+	--radius-control: 0.25rem;
+	--radius-card: 0.75rem;
 }
 
 @layer base {

@@ -65,6 +65,12 @@
 				value="not-an-email"
 				error="Enter a valid email address."
 			/>
+			<Input
+				id="password-errors"
+				label="Password with several errors"
+				type="password"
+				error={['Use at least 8 characters.', 'Include a number.']}
+			/>
 			<Input id="email-disabled" label="Disabled" value="player@example.com" disabled />
 		</div>
 	</section>
@@ -106,14 +112,14 @@
 			{#snippet actions()}
 				<button
 					type="button"
-					class="min-h-11 min-w-11 rounded-control border border-border bg-surface px-2.5 py-2 text-xs leading-[17px] font-semibold text-ink transition-colors hover:bg-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
+					class="min-h-11 min-w-11 rounded-control border border-border bg-surface px-2.5 py-2 text-xs leading-4.25 font-semibold text-ink transition-colors hover:bg-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
 					onclick={() => (dialogOpen = false)}
 				>
 					Cancel
 				</button>
 				<button
 					type="button"
-					class="min-h-11 min-w-11 rounded-control bg-plum px-2.5 py-2 text-xs leading-[17px] font-semibold text-surface transition-colors hover:bg-plum/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
+					class="min-h-11 min-w-11 rounded-control bg-plum px-2.5 py-2 text-xs leading-4.25 font-semibold text-surface transition-colors hover:bg-plum/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum motion-reduce:transition-none"
 					onclick={() => (dialogOpen = false)}
 				>
 					Remove token

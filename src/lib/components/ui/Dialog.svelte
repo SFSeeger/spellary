@@ -53,18 +53,20 @@
 	aria-labelledby={`${id}-title`}
 	aria-describedby={`${id}-description`}
 	class={[
-		'm-auto max-h-[calc(100%-2rem)] w-[min(100%-2rem,22.4375rem)] overflow-y-auto rounded-control border border-border bg-surface p-3.5 text-ink shadow-[0_4px_8px_#33241733] backdrop:bg-ink/50',
+		'm-auto max-h-[calc(100%-2rem)] w-[min(100%-2rem,22.4375rem)] overflow-y-auto rounded-control border border-border bg-surface p-3.5 text-ink shadow-[0_0.25rem_0.5rem_#33241733] backdrop:bg-ink/50',
 		className
 	]}
 >
 	<div class="flex flex-col gap-2.5">
 		{#if eyebrow}
-			<p class="text-[10px] leading-[15px] font-semibold tracking-[1.1px] text-plum uppercase">
+			<p
+				class="text-[0.625rem] leading-3.75 font-semibold tracking-[0.06875rem] text-plum uppercase"
+			>
 				{eyebrow}
 			</p>
 		{/if}
 		<h2 id={`${id}-title`} class="text-2xl leading-8">{title}</h2>
-		<div id={`${id}-description`} class="text-[13px] leading-[18px] text-ink">
+		<div id={`${id}-description`} class="text-[0.8125rem] leading-4.5 text-ink">
 			{@render children()}
 		</div>
 		{#if actions}
